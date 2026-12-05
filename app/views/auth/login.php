@@ -105,7 +105,7 @@ declare(strict_types=1);
             <h1>CampusDocs</h1>
 
             <p class="subtitle">
-                Cpnnectez-vous à votre espace pédagogique.
+                Connectez-vous à votre espace pédagogique.
             </p>
 
             <?php if (isset($error) && is_string($error)): ?>
