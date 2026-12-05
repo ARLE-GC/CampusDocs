@@ -9,11 +9,10 @@ function db(): PDO
         return $pdo;
     }
 
-
     $host = env('DB_HOST', '127.0.0.1');
     $port = env('DB_PORT', '3306');
     $name = env('DB_NAME', 'campusdocs');
-    $user = env('DB_USER', 'campusdocs_app');
+    $user = env('DB_USER', 'campusdocs_user');
     $password = env('DB_PASSWORD', '');
 
     $dsn = sprintf(

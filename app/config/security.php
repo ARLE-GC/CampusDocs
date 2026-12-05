@@ -9,12 +9,17 @@ function configureSecurity(): void
         strtolower((string) $_SERVER['HTTPS']) !== 'off'
     );
 
-
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
-    header('referrer-policy: strict-origin-when-cross-origin');
-    header('Content-Security-Policy: default-src \'self\'; base-uri \'self\'; form_action \'self\'; frame-ancestors \'none\'; object-src \'none\'');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
 
+    header(
+        "Content-Security-Policy: default-src 'self'; " .
+        "base-uri 'self'; " .
+        "form-action 'self'; " .
+        "frame-ancestors 'none'; " .
+        "object-src 'none'"
+    );
 
     if ($isHttps) {
         header('Strict-Transport-Security: max-age=31536000');
@@ -22,7 +27,7 @@ function configureSecurity(): void
 
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    ini_set('session.cookie_httponly', '1');
+    ini_set('session.use_trans_sid', '0');
 
     session_set_cookie_params([
         'lifetime' => 0,
