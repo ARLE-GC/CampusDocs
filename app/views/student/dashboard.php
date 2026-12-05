@@ -1,0 +1,269 @@
+<?php
+declare(strict_types=1);
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusDocs - Espace étudiant</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        header h1 { margin: 0; font-size: 24px; }
+
+        .logout button {
+            padding: 10px 16px;
+            border: 1px solid #fff;
+            border-radius: 6px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome, .panel, .stat {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+
+        .welcome h2 { margin-top: 0; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 30px;
+            color: #1d4ed8;
+            margin-top: 8px;
+        }
+
+        .teaching-list, .publication-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .teaching, .publication {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .teaching h3, .publication h3 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+
+        .muted { color: #64748b; font-size: 14px; }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .search-form button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 6px;
+            background: #1d4ed8;
+            color: white;
+            cursor: pointer;
+        }
+
+        .resource-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 8px;
+            color: #64748b;
+        }
+
+        @media (max-width: 550px) {
+            .search-form { flex-direction: column; }
+            .search-form button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CampusDocs</h1>
+
+    <form class="logout" method="POST" action="/?page=logout">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= e(csrfToken()) ?>"
+        >
+        <button type="submit">Se déconnecter</button>
+    </form>
+</header>
+
+<main>
+    <section class="welcome">
+        <h2>
+            Bonjour <?= e($user['first_name'] . ' ' . $user['last_name']) ?> !
+        </h2>
+        <p>Bienvenue dans votre espace étudiant CampusDocs.</p>
+        <p class="muted">
+            Consultez les ressources pédagogiques de vos enseignements.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <span>Mes enseignements</span>
+            <strong><?= count($teachings) ?></strong>
+        </div>
+
+        <div class="stat">
+            <span>Ressources affichées</span>
+            <strong><?= count($publications) ?></strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Mes enseignements</h2>
+
+        <?php if (empty($teachings)): ?>
+            <p class="empty">
+                Aucun enseignement ne vous est actuellement attribué.
+            </p>
+        <?php else: ?>
+            <div class="teaching-list">
+                <?php foreach ($teachings as $teaching): ?>
+                    <article class="teaching">
+                        <h3><?= e($teaching['name']) ?></h3>
+                        <p class="muted">
+                            Code : <?= e($teaching['code']) ?>
+                        </p>
+                        <p>
+                            <?= e($teaching['description'] ?? 'Aucune description disponible.') ?>
+                        </p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="panel">
+        <h2>Ressources pédagogiques</h2>
+
+        <form class="search-form" method="GET" action="/">
+            <input type="hidden" name="page" value="dashboard">
+
+            <input
+                type="search"
+                name="q"
+                maxlength="100"
+                placeholder="Rechercher une ressource..."
+                value="<?= e($search) ?>"
+            >
+
+            <button type="submit">Rechercher</button>
+        </form>
+
+        <?php if (empty($publications)): ?>
+            <p class="empty">
+                Aucune ressource pédagogique trouvée.
+            </p>
+        <?php else: ?>
+            <div class="publication-list">
+                <?php foreach ($publications as $publication): ?>
+                    <article class="publication">
+                        <h3><?= e($publication['title']) ?></h3>
+
+                        <p>
+                            <?= nl2br(e($publication['description'])) ?>
+                        </p>
+
+                        <p class="muted">
+                            Enseignement :
+                            <?= e($publication['teaching_name']) ?>
+                            (<?= e($publication['teaching_code']) ?>)
+                        </p>
+
+                        <p class="muted">
+                            Auteur :
+                            <?= e($publication['author_first_name'] . ' ' . $publication['author_last_name']) ?>
+                        </p>
+
+                        <?php
+                        $url = filter_var(
+                            $publication['resource_url'],
+                            FILTER_VALIDATE_URL
+                        );
+
+                        $scheme = $url
+                            ? strtolower((string) parse_url($url, PHP_URL_SCHEME))
+                            : '';
+
+                        if ($url && in_array($scheme, ['http', 'https'], true)):
+                        ?>
+                            <a
+                                class="resource-link"
+                                href="<?= e($url) ?>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Consulter la ressource
+                            </a>
+                        <?php else: ?>
+                            <p class="muted">
+                                L'adresse de cette ressource n'est pas valide.
+                            </p>
+                        <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+</main>
+
+</body>
+</html>
