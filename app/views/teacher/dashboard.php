@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
+
+// Récupération des messages temporaires.
+$flashError = $_SESSION['flash_error'] ?? null;
+unset($_SESSION['flash_error']);
 ?>
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -133,12 +138,21 @@ declare(strict_types=1);
             color: #64748b;
         }
 
-        .success {
+        .success,
+        .error {
             padding: 14px;
             margin-bottom: 20px;
             border-radius: 8px;
+        }
+
+        .success {
             background: #dcfce7;
             color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
         }
 
         .resource-link {
@@ -194,7 +208,11 @@ declare(strict_types=1);
         <h1>CampusDocs</h1>
 
         <form class="logout" method="POST" action="/?page=logout">
-            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
+            >
             <button type="submit">Se déconnecter</button>
         </form>
     </header>
@@ -215,13 +233,19 @@ declare(strict_types=1);
         </section>
 
         <?php if (is_string($message) && $message !== ''): ?>
-            <div class="success">
+            <div class="success" role="status">
                 <?= e($message) ?>
             </div>
         <?php endif; ?>
 
+        <?php if (is_string($flashError) && $flashError !== ''): ?>
+            <div class="error" role="alert">
+                <?= e($flashError) ?>
+            </div>
+        <?php endif; ?>
 
         <section class="panel">
+
             <h2>Ajouter une publication</h2>
 
             <p class="muted">
@@ -240,37 +264,63 @@ declare(strict_types=1);
 
                 <form method="POST" action="/?page=publication-create">
 
-                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= e(csrfToken()) ?>"
+                    >
 
                     <div style="margin-bottom: 16px;">
                         <label for="title">Titre de la publication</label>
 
-                        <input type="text" id="title" name="title" maxlength="255" required
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            maxlength="255"
+                            required
                             style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
-                            placeholder="Exemple : Introduction à la sécurité Web">
+                            placeholder="Exemple : Introduction à la sécurité Web"
+                        >
                     </div>
 
                     <div style="margin-bottom: 16px;">
                         <label for="description">Description</label>
 
-                        <textarea id="description" name="description" maxlength="10000" rows="5" required
+                        <textarea
+                            id="description"
+                            name="description"
+                            maxlength="10000"
+                            rows="5"
+                            required
                             style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
-                            placeholder="Présentez brièvement la ressource pédagogique..."></textarea>
+                            placeholder="Présentez brièvement la ressource pédagogique..."
+                        ></textarea>
                     </div>
 
                     <div style="margin-bottom: 16px;">
                         <label for="resource_url">URL de la ressource</label>
 
-                        <input type="url" id="resource_url" name="resource_url" maxlength="2048" required
+                        <input
+                            type="url"
+                            id="resource_url"
+                            name="resource_url"
+                            maxlength="2048"
+                            required
                             style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
-                            placeholder="https://exemple.com/ressource">
+                            placeholder="https://exemple.com/ressource"
+                        >
                     </div>
 
                     <div style="margin-bottom: 20px;">
                         <label for="teaching_id">Enseignement concerné</label>
 
-                        <select id="teaching_id" name="teaching_id" required
-                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;background:white;">
+                        <select
+                            id="teaching_id"
+                            name="teaching_id"
+                            required
+                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;background:white;"
+                        >
                             <option value="">-- Choisir un enseignement --</option>
 
                             <?php foreach ($teachings as $teaching): ?>
@@ -279,19 +329,22 @@ declare(strict_types=1);
                                     (<?= e($teaching['code']) ?>)
                                 </option>
                             <?php endforeach; ?>
+
                         </select>
                     </div>
 
-                    <button type="submit"
-                        style="padding:12px 20px;border:0;border-radius:6px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer;">
+                    <button
+                        type="submit"
+                        style="padding:12px 20px;border:0;border-radius:6px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer;"
+                    >
                         Publier la ressource
                     </button>
 
                 </form>
 
             <?php endif; ?>
-        </section>
 
+        </section>
 
         <section class="stats">
 
@@ -354,10 +407,19 @@ declare(strict_types=1);
 
             <form class="search-form" method="GET" action="/">
 
-                <input type="hidden" name="page" value="dashboard">
+                <input
+                    type="hidden"
+                    name="page"
+                    value="dashboard"
+                >
 
-                <input type="search" name="q" maxlength="100" placeholder="Rechercher une publication..."
-                    value="<?= e($search) ?>">
+                <input
+                    type="search"
+                    name="q"
+                    maxlength="100"
+                    placeholder="Rechercher une publication..."
+                    value="<?= e($search) ?>"
+                >
 
                 <button type="submit">Rechercher</button>
 
@@ -366,7 +428,11 @@ declare(strict_types=1);
             <?php if (empty($publications)): ?>
 
                 <p class="empty">
-                    Vous n'avez encore aucune publication.
+                    <?php if (is_string($search) && trim($search) !== ''): ?>
+                        Aucune publication ne correspond à votre recherche.
+                    <?php else: ?>
+                        Vous n'avez encore aucune publication.
+                    <?php endif; ?>
                 </p>
 
             <?php else: ?>
@@ -380,7 +446,10 @@ declare(strict_types=1);
                             <h3><?= e($publication['title']) ?></h3>
 
                             <p>
-                                <?= nl2br(e($publication['description'])) ?>
+                                <?= nl2br(e(
+                                    $publication['description']
+                                    ?? ''
+                                )) ?>
                             </p>
 
                             <p class="muted">
@@ -412,7 +481,12 @@ declare(strict_types=1);
                                 && in_array($scheme, ['http', 'https'], true)
                             ): ?>
 
-                                <a class="resource-link" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer">
+                                <a
+                                    class="resource-link"
+                                    href="<?= e($url) ?>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
                                     Consulter la ressource
                                 </a>
 
@@ -422,23 +496,38 @@ declare(strict_types=1);
                                     Adresse de ressource invalide.
                                 </p>
 
-
                             <?php endif; ?>
 
                             <div class="publication-actions">
 
-                                <a class="action-button edit-button"
-                                    href="/?page=publication-edit&id=<?= (int) $publication['id'] ?>">
+                                <a
+                                    class="action-button edit-button"
+                                    href="/?page=publication-edit&id=<?= (int) $publication['id'] ?>"
+                                >
                                     Modifier
                                 </a>
 
-                                <form method="POST" action="/?page=publication-delete"
-                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette publication ?');">
-                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                <form
+                                    method="POST"
+                                    action="/?page=publication-delete"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette publication ?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= e(csrfToken()) ?>"
+                                    >
 
-                                    <input type="hidden" name="publication_id" value="<?= (int) $publication['id'] ?>">
+                                    <input
+                                        type="hidden"
+                                        name="publication_id"
+                                        value="<?= (int) $publication['id'] ?>"
+                                    >
 
-                                    <button type="submit" class="action-button delete-button">
+                                    <button
+                                        type="submit"
+                                        class="action-button delete-button"
+                                    >
                                         Supprimer
                                     </button>
                                 </form>
@@ -446,7 +535,6 @@ declare(strict_types=1);
                             </div>
 
                         </article>
-
 
                     <?php endforeach; ?>
 
@@ -459,5 +547,4 @@ declare(strict_types=1);
     </main>
 
 </body>
-
 </html>
