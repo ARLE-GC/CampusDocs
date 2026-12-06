@@ -3,6 +3,7 @@ declare(strict_types=1);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -58,7 +59,7 @@ declare(strict_types=1);
             border-radius: 10px;
             padding: 24px;
             margin-bottom: 24px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
         }
 
         .welcome h2 {
@@ -161,196 +162,252 @@ declare(strict_types=1);
 
 <body>
 
-<header>
-    <h1>CampusDocs</h1>
+    <header>
+        <h1>CampusDocs</h1>
 
-    <form class="logout" method="POST" action="/?page=logout">
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(csrfToken()) ?>"
-        >
-        <button type="submit">Se déconnecter</button>
-    </form>
-</header>
+        <form class="logout" method="POST" action="/?page=logout">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+            <button type="submit">Se déconnecter</button>
+        </form>
+    </header>
 
-<main>
+    <main>
 
-    <section class="welcome">
-        <h2>
-            Bonjour
-            <?= e($user['first_name'] . ' ' . $user['last_name']) ?> !
-        </h2>
+        <section class="welcome">
+            <h2>
+                Bonjour
+                <?= e($user['first_name'] . ' ' . $user['last_name']) ?> !
+            </h2>
 
-        <p>Bienvenue dans votre espace enseignant CampusDocs.</p>
+            <p>Bienvenue dans votre espace enseignant CampusDocs.</p>
 
-        <p class="muted">
-            Gérez les ressources pédagogiques de vos enseignements.
-        </p>
-    </section>
-
-    <?php if (is_string($message) && $message !== ''): ?>
-        <div class="success">
-            <?= e($message) ?>
-        </div>
-    <?php endif; ?>
-
-    <section class="stats">
-
-        <div class="stat">
-            <span>Mes enseignements</span>
-            <strong><?= count($teachings) ?></strong>
-        </div>
-
-        <div class="stat">
-            <span>Mes publications</span>
-            <strong><?= count($publications) ?></strong>
-        </div>
-
-    </section>
-
-    <section class="panel">
-
-        <h2>Mes enseignements</h2>
-
-        <?php if (empty($teachings)): ?>
-
-            <p class="empty">
-                Aucun enseignement ne vous est actuellement attribué.
+            <p class="muted">
+                Gérez les ressources pédagogiques de vos enseignements.
             </p>
+        </section>
 
-        <?php else: ?>
-
-            <div class="teaching-list">
-
-                <?php foreach ($teachings as $teaching): ?>
-
-                    <article class="teaching">
-
-                        <h3><?= e($teaching['name']) ?></h3>
-
-                        <p class="muted">
-                            Code : <?= e($teaching['code']) ?>
-                        </p>
-
-                        <p>
-                            <?= e(
-                                $teaching['description']
-                                ?? 'Aucune description disponible.'
-                            ) ?>
-                        </p>
-
-                    </article>
-
-                <?php endforeach; ?>
-
+        <?php if (is_string($message) && $message !== ''): ?>
+            <div class="success">
+                <?= e($message) ?>
             </div>
-
         <?php endif; ?>
 
-    </section>
 
-    <section class="panel">
+        <section class="panel">
+            <h2>Ajouter une publication</h2>
 
-        <h2>Mes publications</h2>
-
-        <form class="search-form" method="GET" action="/">
-
-            <input
-                type="hidden"
-                name="page"
-                value="dashboard"
-            >
-
-            <input
-                type="search"
-                name="q"
-                maxlength="100"
-                placeholder="Rechercher une publication..."
-                value="<?= e($search) ?>"
-            >
-
-            <button type="submit">Rechercher</button>
-
-        </form>
-
-        <?php if (empty($publications)): ?>
-
-            <p class="empty">
-                Vous n'avez encore aucune publication.
+            <p class="muted">
+                Partagez une ressource pédagogique avec les étudiants
+                de l'un de vos enseignements.
             </p>
 
-        <?php else: ?>
+            <?php if (empty($teachings)): ?>
 
-            <div class="publication-list">
+                <p class="empty">
+                    Vous devez être affecté à un enseignement actif
+                    pour pouvoir publier une ressource.
+                </p>
 
-                <?php foreach ($publications as $publication): ?>
+            <?php else: ?>
 
-                    <article class="publication">
+                <form method="POST" action="/?page=publication-create">
 
-                        <h3><?= e($publication['title']) ?></h3>
+                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
 
-                        <p>
-                            <?= nl2br(e($publication['description'])) ?>
-                        </p>
+                    <div style="margin-bottom: 16px;">
+                        <label for="title">Titre de la publication</label>
 
-                        <p class="muted">
-                            Enseignement :
-                            <?= e($publication['teaching_name']) ?>
-                            (<?= e($publication['teaching_code']) ?>)
-                        </p>
+                        <input type="text" id="title" name="title" maxlength="255" required
+                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
+                            placeholder="Exemple : Introduction à la sécurité Web">
+                    </div>
 
-                        <p class="muted">
-                            Publié le :
-                            <?= e($publication['created_at']) ?>
-                        </p>
+                    <div style="margin-bottom: 16px;">
+                        <label for="description">Description</label>
 
-                        <?php
-                        $url = filter_var(
-                            $publication['resource_url'],
-                            FILTER_VALIDATE_URL
-                        );
+                        <textarea id="description" name="description" maxlength="10000" rows="5" required
+                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
+                            placeholder="Présentez brièvement la ressource pédagogique..."></textarea>
+                    </div>
 
-                        $scheme = $url
-                            ? strtolower(
-                                (string) parse_url($url, PHP_URL_SCHEME)
-                            )
-                            : '';
-                        ?>
+                    <div style="margin-bottom: 16px;">
+                        <label for="resource_url">URL de la ressource</label>
 
-                        <?php if (
-                            $url
-                            && in_array($scheme, ['http', 'https'], true)
-                        ): ?>
+                        <input type="url" id="resource_url" name="resource_url" maxlength="2048" required
+                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
+                            placeholder="https://exemple.com/ressource">
+                    </div>
 
-                            <a
-                                class="resource-link"
-                                href="<?= e($url) ?>"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Consulter la ressource
-                            </a>
+                    <div style="margin-bottom: 20px;">
+                        <label for="teaching_id">Enseignement concerné</label>
 
-                        <?php else: ?>
+                        <select id="teaching_id" name="teaching_id" required
+                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;background:white;">
+                            <option value="">-- Choisir un enseignement --</option>
+
+                            <?php foreach ($teachings as $teaching): ?>
+                                <option value="<?= (int) $teaching['id'] ?>">
+                                    <?= e($teaching['name']) ?>
+                                    (<?= e($teaching['code']) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                        style="padding:12px 20px;border:0;border-radius:6px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer;">
+                        Publier la ressource
+                    </button>
+
+                </form>
+
+            <?php endif; ?>
+        </section>
+
+
+        <section class="stats">
+
+            <div class="stat">
+                <span>Mes enseignements</span>
+                <strong><?= count($teachings) ?></strong>
+            </div>
+
+            <div class="stat">
+                <span>Mes publications</span>
+                <strong><?= count($publications) ?></strong>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Mes enseignements</h2>
+
+            <?php if (empty($teachings)): ?>
+
+                <p class="empty">
+                    Aucun enseignement ne vous est actuellement attribué.
+                </p>
+
+            <?php else: ?>
+
+                <div class="teaching-list">
+
+                    <?php foreach ($teachings as $teaching): ?>
+
+                        <article class="teaching">
+
+                            <h3><?= e($teaching['name']) ?></h3>
 
                             <p class="muted">
-                                Adresse de ressource invalide.
+                                Code : <?= e($teaching['code']) ?>
                             </p>
 
-                        <?php endif; ?>
+                            <p>
+                                <?= e(
+                                    $teaching['description']
+                                    ?? 'Aucune description disponible.'
+                                ) ?>
+                            </p>
 
-                    </article>
+                        </article>
 
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
 
-            </div>
+                </div>
 
-        <?php endif; ?>
+            <?php endif; ?>
 
-    </section>
+        </section>
 
-</main>
+        <section class="panel">
+
+            <h2>Mes publications</h2>
+
+            <form class="search-form" method="GET" action="/">
+
+                <input type="hidden" name="page" value="dashboard">
+
+                <input type="search" name="q" maxlength="100" placeholder="Rechercher une publication..."
+                    value="<?= e($search) ?>">
+
+                <button type="submit">Rechercher</button>
+
+            </form>
+
+            <?php if (empty($publications)): ?>
+
+                <p class="empty">
+                    Vous n'avez encore aucune publication.
+                </p>
+
+            <?php else: ?>
+
+                <div class="publication-list">
+
+                    <?php foreach ($publications as $publication): ?>
+
+                        <article class="publication">
+
+                            <h3><?= e($publication['title']) ?></h3>
+
+                            <p>
+                                <?= nl2br(e($publication['description'])) ?>
+                            </p>
+
+                            <p class="muted">
+                                Enseignement :
+                                <?= e($publication['teaching_name']) ?>
+                                (<?= e($publication['teaching_code']) ?>)
+                            </p>
+
+                            <p class="muted">
+                                Publié le :
+                                <?= e($publication['created_at']) ?>
+                            </p>
+
+                            <?php
+                            $url = filter_var(
+                                $publication['resource_url'],
+                                FILTER_VALIDATE_URL
+                            );
+
+                            $scheme = $url
+                                ? strtolower(
+                                    (string) parse_url($url, PHP_URL_SCHEME)
+                                )
+                                : '';
+                            ?>
+
+                            <?php if (
+                                $url
+                                && in_array($scheme, ['http', 'https'], true)
+                            ): ?>
+
+                                <a class="resource-link" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer">
+                                    Consulter la ressource
+                                </a>
+
+                            <?php else: ?>
+
+                                <p class="muted">
+                                    Adresse de ressource invalide.
+                                </p>
+
+                            <?php endif; ?>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php endif; ?>
+
+        </section>
+
+    </main>
 
 </body>
+
 </html>

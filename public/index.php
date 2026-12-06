@@ -42,6 +42,20 @@ switch ($page) {
         AuthController::logout();
         break;
 
+
+    case 'publication-create':
+        if ($method !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            exit('Méthode non autorisée.');
+        }
+
+        $user = requireAuth();
+
+        TeacherController::createPublication($user);
+        break;
+
+
     case 'dashboard':
         if ($method !== 'GET') {
             http_response_code(405);
