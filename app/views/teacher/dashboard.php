@@ -148,6 +148,34 @@ declare(strict_types=1);
             font-weight: bold;
         }
 
+        .publication-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-button {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .delete-button {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         @media (max-width: 550px) {
             .search-form {
                 flex-direction: column;
@@ -394,9 +422,31 @@ declare(strict_types=1);
                                     Adresse de ressource invalide.
                                 </p>
 
+
                             <?php endif; ?>
 
+                            <div class="publication-actions">
+
+                                <a class="action-button edit-button"
+                                    href="/?page=publication-edit&id=<?= (int) $publication['id'] ?>">
+                                    Modifier
+                                </a>
+
+                                <form method="POST" action="/?page=publication-delete"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette publication ?');">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+
+                                    <input type="hidden" name="publication_id" value="<?= (int) $publication['id'] ?>">
+
+                                    <button type="submit" class="action-button delete-button">
+                                        Supprimer
+                                    </button>
+                                </form>
+
+                            </div>
+
                         </article>
+
 
                     <?php endforeach; ?>
 

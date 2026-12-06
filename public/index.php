@@ -42,7 +42,6 @@ switch ($page) {
         AuthController::logout();
         break;
 
-
     case 'publication-create':
         if ($method !== 'POST') {
             http_response_code(405);
@@ -51,10 +50,41 @@ switch ($page) {
         }
 
         $user = requireAuth();
-
         TeacherController::createPublication($user);
         break;
 
+    case 'publication-edit':
+        if ($method !== 'GET') {
+            http_response_code(405);
+            header('Allow: GET');
+            exit('Méthode non autorisée.');
+        }
+
+        $user = requireAuth();
+        TeacherController::editPublication($user);
+        break;
+
+    case 'publication-update':
+        if ($method !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            exit('Méthode non autorisée.');
+        }
+
+        $user = requireAuth();
+        TeacherController::updatePublication($user);
+        break;
+
+    case 'publication-delete':
+        if ($method !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            exit('Méthode non autorisée.');
+        }
+
+        $user = requireAuth();
+        TeacherController::deletePublication($user);
+        break;
 
     case 'dashboard':
         if ($method !== 'GET') {
