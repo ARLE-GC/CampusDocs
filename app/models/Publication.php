@@ -25,19 +25,14 @@ class Publication
                 u.first_name AS author_first_name,
                 u.last_name AS author_last_name
             FROM publications p
-            INNER JOIN teachings t
-                ON t.id = p.teaching_id
-            INNER JOIN student_teachings st
-                ON st.teaching_id = t.id
-            INNER JOIN users u
-                ON u.id = p.author_id
+            INNER JOIN teachings t ON t.id = p.teaching_id
+            INNER JOIN student_teachings st ON st.teaching_id = t.id
+            INNER JOIN users u ON u.id = p.author_id
             WHERE st.student_id = :student_id
               AND t.is_active = 1
         ";
 
-        $params = [
-            'student_id' => $studentId
-        ];
+        $params = ['student_id' => $studentId];
 
         if ($search !== '') {
             $sql .= "
@@ -68,7 +63,8 @@ class Publication
     }
 
     /**
-     * Récupérer les publications d'un enseignant.
+     * Récupérer les publications propres à un enseignant
+     * dans ses enseignements actifs.
      */
     public static function findForTeacher(
         int $teacherId,
@@ -86,8 +82,7 @@ class Publication
                 t.code AS teaching_code,
                 t.name AS teaching_name
             FROM publications p
-            INNER JOIN teachings t
-                ON t.id = p.teaching_id
+            INNER JOIN teachings t ON t.id = p.teaching_id
             INNER JOIN teacher_teachings tt
                 ON tt.teaching_id = t.id
                AND tt.teacher_id = :teacher_id
@@ -138,8 +133,7 @@ class Publication
         $sql = "
             SELECT 1
             FROM teacher_teachings tt
-            INNER JOIN teachings t
-                ON t.id = tt.teaching_id
+            INNER JOIN teachings t ON t.id = tt.teaching_id
             WHERE tt.teacher_id = :teacher_id
               AND tt.teaching_id = :teaching_id
               AND t.is_active = 1
@@ -156,6 +150,36 @@ class Publication
     }
 
     /**
+     * Récupérer l'enseignement d'une publication appartenant
+     * à un enseignant donné.
+     *
+     * Retourne null si la publication n'existe pas
+     * ou n'appartient pas à cet enseignant.
+     */
+    private static function findOwnedTeachingId(
+        int $publicationId,
+        int $teacherId
+    ): ?int {
+        $sql = "
+            SELECT teaching_id
+            FROM publications
+            WHERE id = :publication_id
+              AND author_id = :author_id
+            LIMIT 1
+        ";
+
+        $stmt = db()->prepare($sql);
+        $stmt->execute([
+            'publication_id' => $publicationId,
+            'author_id' => $teacherId
+        ]);
+
+        $teachingId = $stmt->fetchColumn();
+
+        return $teachingId === false ? null : (int) $teachingId;
+    }
+
+    /**
      * Créer une publication après vérification de l'affectation.
      */
     public static function createForTeacher(
@@ -167,7 +191,7 @@ class Publication
     ): int {
         if (!self::teacherCanPublish($teacherId, $teachingId)) {
             throw new RuntimeException(
-                'Vous n êtes pas autorisé à publier dans cet enseignement.'
+                "Vous n'êtes pas autorisé à publier dans cet enseignement."
             );
         }
 
@@ -200,7 +224,10 @@ class Publication
     }
 
     /**
-     * Modifier uniquement une publication appartenant à l'enseignant.
+     * Modifier une publication uniquement si :
+     * - elle appartient à l'enseignant ;
+     * - l'enseignant est toujours affecté à son enseignement actuel ;
+     * - l'enseignant est affecté au nouvel enseignement choisi.
      */
     public static function updateForTeacher(
         int $publicationId,
@@ -210,9 +237,21 @@ class Publication
         string $description,
         string $resourceUrl
     ): bool {
-        if (!self::teacherCanPublish($teacherId, $teachingId)) {
+        $currentTeachingId = self::findOwnedTeachingId(
+            $publicationId,
+            $teacherId
+        );
+
+        if ($currentTeachingId === null) {
+            return false;
+        }
+
+        if (
+            !self::teacherCanPublish($teacherId, $currentTeachingId)
+            || !self::teacherCanPublish($teacherId, $teachingId)
+        ) {
             throw new RuntimeException(
-                'Vous n êtes pas autorisé à utiliser cet enseignement.'
+                "Vous n'êtes pas autorisé à modifier cette publication."
             );
         }
 
@@ -228,7 +267,6 @@ class Publication
         ";
 
         $stmt = db()->prepare($sql);
-
         $stmt->execute([
             'title' => $title,
             'description' => $description,
@@ -238,16 +276,36 @@ class Publication
             'author_id' => $teacherId
         ]);
 
-        return $stmt->rowCount() > 0;
+        // true signifie que la publication appartenait bien
+        // à l'enseignant et que la demande de modification a été traitée.
+        // Cela reste vrai même si les valeurs étaient identiques.
+        return true;
     }
 
     /**
-     * Supprimer uniquement une publication appartenant à l'enseignant.
+     * Supprimer une publication uniquement si :
+     * - elle appartient à l'enseignant ;
+     * - celui-ci est toujours affecté à son enseignement.
      */
     public static function deleteForTeacher(
         int $publicationId,
         int $teacherId
     ): bool {
+        $teachingId = self::findOwnedTeachingId(
+            $publicationId,
+            $teacherId
+        );
+
+        if ($teachingId === null) {
+            return false;
+        }
+
+        if (!self::teacherCanPublish($teacherId, $teachingId)) {
+            throw new RuntimeException(
+                "Vous n'êtes pas autorisé à supprimer cette publication."
+            );
+        }
+
         $sql = "
             DELETE FROM publications
             WHERE id = :publication_id
@@ -255,7 +313,6 @@ class Publication
         ";
 
         $stmt = db()->prepare($sql);
-
         $stmt->execute([
             'publication_id' => $publicationId,
             'author_id' => $teacherId
