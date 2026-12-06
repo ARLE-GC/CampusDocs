@@ -1,138 +1,103 @@
 <?php
 declare(strict_types=1);
 ?>
-<DOCTYPE html>
-    <html lang="fr">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width" , initial-scale="1.0">
-        <title>Connexion | CampusDocs</title>
-        <style>
-            * {
-                box-sizing: border-box;
-            }
+<!DOCTYPE html>
+<html lang="fr">
 
-            body {
-                margin: 0;
-                min-height: 100vh;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 20px;
-                font-family: Arial, sans-serif;
-                background: #f1f5f9;
-                color: #1e293b;
-            }
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-            .login-card {
-                width: 100%;
-                max-width: 420px;
-                padding: 35px;
-                background: white;
-                border-radius: 12px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            }
+    <title>Connexion | CampusDocs</title>
 
-            h1 {
-                margin-top: 0;
-                text-align: center;
-                color: #1d4ed8;
-            }
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
 
-            .subtitle {
-                margin-bottom: 28px;
-                text-align: center;
-                color: #64748b;
-            }
+<body class="auth-page">
 
-            label {
-                display: block;
-                margin-bottom: 8px;
-                font-weight: bold;
-            }
+    <main class="auth-container">
 
-            input {
-                width: 100%;
-                min-height: 46px;
-                margin-bottom: 20px;
-                padding: 10px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 6px;
-                font-size: 16px;
-            }
+        <header class="auth-header">
 
-            input:focus {
-                outline: 2px solid #2563eb;
-                border-color: #2563eb;
-            }
+            <div class="auth-logo">
+                <span class="auth-logo-icon">CD</span>
+            </div>
 
-            button {
-                width: 100%;
-                min-height: 46px;
-                border: none;
-                border-radius: 6px;
-                background: #2563eb;
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                cursor: pointer;
-            }
-
-            button:hover {
-                background: #1d4ed8;
-            }
-
-            .error {
-                margin-bottom: 20px;
-                padding: 12px;
-                border-radius: 6px;
-                background: #fee2e2;
-                color: #991b1b;
-            }
-
-            .footer {
-                margin-top: 25px;
-                text-align: center;
-                font-size: 13px;
-                color: #64748b;
-            }
-        </style>
-    </head>
-
-    <body>
-        <main class="login-card">
             <h1>CampusDocs</h1>
 
-            <p class="subtitle">
-                Connectez-vous à votre espace pédagogique.
+            <p>
+                Votre espace de ressources pédagogiques.
+                Connectez-vous pour continuer.
             </p>
 
-            <?php if (isset($error) && is_string($error)): ?>
-                <div class="error" role"alert">
-                    <?= e($error) ?>
-                </div>
-            <?php endif; ?>
+        </header>
 
-            <form method="POST" action="/?page=login">
-                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+        <?php if (isset($error) && is_string($error)): ?>
+            <div class="alert alert-error" role="alert">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
 
-                <label for="email">Adresse e-mail</label>
-                <input type="email" id="email" name="email" autocomplete="username" maxlength="190" required autofocus>
+        <form method="POST" action="/?page=login">
 
-                <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <?= csrfField() ?>
 
-                <button type="submit">
-                    Se connecter
-                </button>
+            <div class="form-group">
 
-            </form>
+                <label for="email">
+                    Adresse e-mail
+                </label>
 
-            <p class="footer">
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="exemple@campusdocs.com"
+                    autocomplete="username"
+                    maxlength="190"
+                    required
+                    autofocus
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="password">
+                    Mot de passe
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Saisissez votre mot de passe"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+            <button type="submit" class="btn btn-block">
+                Se connecter
+            </button>
+
+        </form>
+
+        <footer class="auth-footer">
+
+            <p>
                 CampusDocs — Plateforme de ressources pédagogiques
             </p>
-        </main>
-    </body>
 
-    </html>
+            <p>
+                Accès réservé aux utilisateurs autorisés.
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

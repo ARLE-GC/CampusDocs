@@ -8,395 +8,329 @@ declare(strict_types=1);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tableau de bord administrateur de CampusDocs">
     <title>Administration | CampusDocs</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #1e293b;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 20px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-
-        header p {
-            margin: 6px 0 0;
-            color: #cbd5e1;
-        }
-
-        .logout button {
-            background: #dc2626;
-            color: white;
-            border: 0;
-            border-radius: 6px;
-            padding: 10px 16px;
-            cursor: pointer;
-        }
-
-        main {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .welcome {
-            margin-bottom: 25px;
-        }
-
-        .welcome h2 {
-            margin-bottom: 8px;
-        }
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 30px;
-        }
-
-        .action-card {
-            display: block;
-            padding: 22px;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #1e293b;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .action-card:hover {
-            transform: translateY(-3px);
-            border-color: #2563eb;
-        }
-
-        .action-card h3 {
-            margin: 0 0 9px;
-            color: #1d4ed8;
-            font-size: 17px;
-        }
-
-        .action-card p {
-            margin: 0;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 16px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        }
-
-        .stat-card h3 {
-            margin: 0 0 12px;
-            font-size: 14px;
-            color: #64748b;
-        }
-
-        .stat-card strong {
-            font-size: 30px;
-            color: #172554;
-        }
-
-        .panel {
-            background: white;
-            border-radius: 10px;
-            padding: 22px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-            overflow-x: auto;
-        }
-
-        .panel h2 {
-            margin-top: 0;
-            font-size: 19px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-        }
-
-        th,
-        td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        th {
-            background: #f8fafc;
-            color: #475569;
-            font-size: 13px;
-        }
-
-        .status-active {
-            color: #15803d;
-            font-weight: bold;
-        }
-
-        .status-inactive {
-            color: #dc2626;
-            font-weight: bold;
-        }
-
-        .role {
-            font-weight: bold;
-        }
-
-        .panel-link {
-            display: inline-block;
-            margin-top: 15px;
-            color: #1d4ed8;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .panel-link:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 600px) {
-            header {
-                padding: 18px;
-            }
-
-            main {
-                padding: 0 12px;
-            }
-
-            .stat-card strong {
-                font-size: 25px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
 
-    <header>
-        <div>
-            <h1>CampusDocs</h1>
-            <p>Espace d'administration</p>
+    <!-- Navigation principale -->
+    <nav class="main-navbar">
+        <a href="/?page=dashboard" class="navbar-brand">
+            <span class="admin-logo">CD</span>
+            <span>CampusDocs <small>Administration</small></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/?page=dashboard" class="active">Tableau de bord</a>
+            <a href="/?page=users">Utilisateurs</a>
+            <a href="/?page=teachings">Enseignements</a>
+            <a href="/?page=teaching-assignments">Affectations</a>
+
+            <form method="POST" action="/?page=logout">
+                <?= csrfField() ?>
+                <button type="submit" class="btn btn-danger btn-sm">
+                    Déconnexion
+                </button>
+            </form>
         </div>
+    </nav>
 
-        <form class="logout" method="POST" action="/?page=logout">
-            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
-            <button type="submit">Déconnexion</button>
-        </form>
-    </header>
+    <main class="admin-dashboard">
 
-    <main>
+        <!-- Bienvenue -->
+        <section class="card admin-welcome">
+            <div>
+                <span class="admin-eyebrow">ESPACE ADMINISTRATEUR</span>
 
-        <section class="welcome">
-            <h2>
-                Bienvenue,
-                <?= e($user['first_name'] . ' ' . $user['last_name']) ?>
-            </h2>
+                <h1>
+                    Bienvenue,
+                    <?= e($user['first_name'] . ' ' . $user['last_name']) ?>
+                </h1>
 
-            <p>Voici un aperçu général de la plateforme CampusDocs.</p>
-        </section>
-
-        <section class="quick-actions">
-
-            <a href="/?page=users" class="action-card">
-                <h3>Gestion des utilisateurs</h3>
                 <p>
-                    Consulter les comptes, rechercher un utilisateur,
-                    créer un compte, modifier un rôle ou gérer son statut.
+                    Voici un aperçu général de la plateforme CampusDocs.
+                    Gérez les utilisateurs, les enseignements et les affectations.
                 </p>
-            </a>
+            </div>
 
-            <a href="/?page=user-create" class="action-card">
-                <h3>Créer un utilisateur</h3>
-                <p>
-                    Ajouter un étudiant, un enseignant ou un administrateur.
-                </p>
-            </a>
-
+            <span class="badge badge-primary">ADMIN</span>
         </section>
 
-        <section class="stats">
+        <!-- Accès rapides -->
+        <section class="admin-section">
 
-            <article class="stat-card">
-                <h3>Utilisateurs</h3>
-                <strong><?= (int) $stats['total_users'] ?></strong>
-            </article>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Gestion de la plateforme</h2>
+                    <p>Accédez rapidement aux principales fonctionnalités.</p>
+                </div>
+            </div>
 
-            <article class="stat-card">
-                <h3>Étudiants</h3>
-                <strong><?= (int) $stats['total_students'] ?></strong>
-            </article>
+            <div class="content-grid admin-actions">
 
-            <article class="stat-card">
-                <h3>Enseignants</h3>
-                <strong><?= (int) $stats['total_teachers'] ?></strong>
-            </article>
+                <a href="/?page=users" class="card admin-action-card">
+                    <span class="admin-action-icon">👥</span>
+                    <h3>Utilisateurs</h3>
+                    <p>
+                        Consulter les comptes, rechercher des utilisateurs,
+                        modifier les rôles et gérer les statuts.
+                    </p>
+                    <span class="admin-action-link">Gérer les utilisateurs →</span>
+                </a>
 
-            <article class="stat-card">
-                <h3>Administrateurs</h3>
-                <strong><?= (int) $stats['total_admins'] ?></strong>
-            </article>
+                <a href="/?page=user-create" class="card admin-action-card">
+                    <span class="admin-action-icon">➕</span>
+                    <h3>Créer un utilisateur</h3>
+                    <p>
+                        Ajouter un étudiant, un enseignant ou un administrateur
+                        à la plateforme.
+                    </p>
+                    <span class="admin-action-link">Créer un compte →</span>
+                </a>
 
-            <article class="stat-card">
-                <h3>Comptes actifs</h3>
-                <strong><?= (int) $stats['active_users'] ?></strong>
-            </article>
+                <a href="/?page=teachings" class="card admin-action-card">
+                    <span class="admin-action-icon">📚</span>
+                    <h3>Enseignements</h3>
+                    <p>
+                        Ajouter, consulter, modifier et gérer les enseignements
+                        disponibles.
+                    </p>
+                    <span class="admin-action-link">Gérer les enseignements →</span>
+                </a>
 
-            <article class="stat-card">
-                <h3>Comptes désactivés</h3>
-                <strong><?= (int) $stats['inactive_users'] ?></strong>
-            </article>
+                <a href="/?page=teaching-assignments" class="card admin-action-card">
+                    <span class="admin-action-icon">🔗</span>
+                    <h3>Affectations</h3>
+                    <p>
+                        Affecter les étudiants et les enseignants aux
+                        enseignements correspondants.
+                    </p>
+                    <span class="admin-action-link">Gérer les affectations →</span>
+                </a>
 
-            <article class="stat-card">
-                <h3>Enseignements</h3>
-                <strong><?= (int) $stats['total_teachings'] ?></strong>
-            </article>
-
-            <article class="stat-card">
-                <h3>Enseignements actifs</h3>
-                <strong><?= (int) $stats['active_teachings'] ?></strong>
-            </article>
-
-            <article class="stat-card">
-                <h3>Publications</h3>
-                <strong><?= (int) $stats['total_publications'] ?></strong>
-            </article>
-
+            </div>
         </section>
 
-        <section class="panel">
-            <h2>Derniers utilisateurs créés</h2>
+        <!-- Statistiques -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Statistiques générales</h2>
+                    <p>Indicateurs principaux de CampusDocs.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid admin-stats">
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Utilisateurs</span>
+                    <strong><?= (int) $stats['total_users'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Étudiants</span>
+                    <strong><?= (int) $stats['total_students'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Enseignants</span>
+                    <strong><?= (int) $stats['total_teachers'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Administrateurs</span>
+                    <strong><?= (int) $stats['total_admins'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Comptes actifs</span>
+                    <strong><?= (int) $stats['active_users'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Comptes désactivés</span>
+                    <strong><?= (int) $stats['inactive_users'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Enseignements</span>
+                    <strong><?= (int) $stats['total_teachings'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Enseignements actifs</span>
+                    <strong><?= (int) $stats['active_teachings'] ?></strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="admin-stat-label">Publications</span>
+                    <strong><?= (int) $stats['total_publications'] ?></strong>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Derniers utilisateurs -->
+        <section class="card admin-panel">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Derniers utilisateurs créés</h2>
+                    <p>Les comptes récemment enregistrés sur la plateforme.</p>
+                </div>
+
+                <a href="/?page=users" class="btn btn-outline btn-sm">
+                    Voir tous les utilisateurs
+                </a>
+            </div>
 
             <?php if (empty($recentUsers)): ?>
-                <p>Aucun utilisateur enregistré.</p>
+
+                <div class="empty-state">
+                    <p>Aucun utilisateur enregistré pour le moment.</p>
+                </div>
+
             <?php else: ?>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nom complet</th>
-                            <th>Email</th>
-                            <th>Rôle</th>
-                            <th>Statut</th>
-                            <th>Création</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <?php foreach ($recentUsers as $recentUser): ?>
+                <div class="admin-table-wrapper">
+                    <table>
+                        <thead>
                             <tr>
-                                <td>
-                                    <?= e($recentUser['first_name'] . ' ' . $recentUser['last_name']) ?>
-                                </td>
+                                <th>Nom complet</th>
+                                <th>Adresse email</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th>Date de création</th>
+                            </tr>
+                        </thead>
 
-                                <td><?= e($recentUser['email']) ?></td>
-
-                                <td class="role">
-                                    <?= e($recentUser['role']) ?>
-                                </td>
-
-                                <td>
-                                    <?php if ((int) $recentUser['is_active'] === 1): ?>
-                                        <span class="status-active">Actif</span>
-                                    <?php else: ?>
-                                        <span class="status-inactive">Désactivé</span>
-                                    <?php endif; ?>
-                                </td>
-
+                        <tbody>
+                            <?php foreach ($recentUsers as $recentUser): ?>
                                 <?php
-                                $createdAt = strtotime((string) ($recentUser['created_at'] ?? ''));
+                                $createdAt = strtotime(
+                                    (string) ($recentUser['created_at'] ?? '')
+                                );
                                 ?>
 
-                                <td>
-                                    <?= $createdAt !== false ? date('d/m/Y H:i', $createdAt) : '—' ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            <?= e($recentUser['first_name'] . ' ' . $recentUser['last_name']) ?>
+                                        </strong>
+                                    </td>
+
+                                    <td><?= e($recentUser['email']) ?></td>
+
+                                    <td>
+                                        <span class="admin-role">
+                                            <?= e($recentUser['role']) ?>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <?php if ((int) $recentUser['is_active'] === 1): ?>
+                                            <span class="admin-status active">
+                                                Actif
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="admin-status inactive">
+                                                Désactivé
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
+
+                                    <td>
+                                        <?= $createdAt !== false
+                                            ? date('d/m/Y H:i', $createdAt)
+                                            : '—' ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
 
             <?php endif; ?>
 
-            <a href="/?page=users" class="panel-link">
-                Voir tous les utilisateurs →
-            </a>
         </section>
 
-        <section class="panel">
-            <h2>Dernières publications</h2>
+        <!-- Dernières publications -->
+        <section class="card admin-panel">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Dernières publications</h2>
+                    <p>Les ressources pédagogiques récemment publiées.</p>
+                </div>
+            </div>
 
             <?php if (empty($recentPublications)): ?>
-                <p>Aucune publication enregistrée.</p>
+
+                <div class="empty-state">
+                    <p>Aucune publication enregistrée pour le moment.</p>
+                </div>
+
             <?php else: ?>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Titre</th>
-                            <th>Enseignement</th>
-                            <th>Auteur</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <?php foreach ($recentPublications as $publication): ?>
+                <div class="admin-table-wrapper">
+                    <table>
+                        <thead>
                             <tr>
-                                <td><?= e($publication['title']) ?></td>
-                                <td><?= e($publication['teaching_name']) ?></td>
-                                <td>
-                                    <?= e($publication['first_name'] . ' ' . $publication['last_name']) ?>
-                                </td>
+                                <th>Titre</th>
+                                <th>Enseignement</th>
+                                <th>Auteur</th>
+                                <th>Date de publication</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($recentPublications as $publication): ?>
                                 <?php
-                                $createdAt = strtotime((string) ($recentUser['created_at'] ?? ''));
+                                $createdAt = strtotime(
+                                    (string) ($publication['created_at'] ?? '')
+                                );
                                 ?>
 
-                                <td>
-                                    <?= $createdAt !== false ? date('d/m/Y H:i', $createdAt) : '—' ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                                <tr>
+                                    <td>
+                                        <strong><?= e($publication['title']) ?></strong>
+                                    </td>
+
+                                    <td>
+                                        <?= e($publication['teaching_name']) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= e(
+                                            $publication['first_name'] . ' ' .
+                                            $publication['last_name']
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= $createdAt !== false
+                                            ? date('d/m/Y H:i', $createdAt)
+                                            : '—' ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
 
             <?php endif; ?>
+
         </section>
+
+        <footer class="admin-footer">
+            <p>CampusDocs — Plateforme de gestion des ressources pédagogiques.</p>
+        </footer>
 
     </main>
 
 </body>
-
 </html>

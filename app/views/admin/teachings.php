@@ -5,8 +5,25 @@ $flashSuccess = $_SESSION['flash_success'] ?? null;
 $flashError = $_SESSION['flash_error'] ?? null;
 
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
-
 ?>
+
+<nav class="main-navbar">
+    <a href="/?page=dashboard" class="navbar-brand">
+        <span class="auth-logo-icon">CD</span>
+        CampusDocs
+    </a>
+
+    <div class="nav-links">
+        <a href="/?page=dashboard">Tableau de bord</a>
+        <a href="/?page=users">Utilisateurs</a>
+        <a href="/?page=teachings">Enseignements</a>
+    </div>
+
+    <form method="POST" action="/?page=logout">
+        <?= csrfField() ?>
+        <button type="submit" class="btn btn-danger btn-sm">Déconnexion</button>
+    </form>
+</nav>
 
 <div class="page-container">
 
@@ -67,11 +84,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
         <div class="section-header">
             <h2>Liste des enseignements</h2>
-
-            <span>
-                <?= count($teachings) ?>
-                enseignement(s)
-            </span>
+            <span><?= count($teachings) ?> enseignement(s)</span>
         </div>
 
         <?php if (empty($teachings)): ?>
@@ -83,7 +96,6 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
         <?php else: ?>
 
             <div class="table-responsive">
-
                 <table>
                     <thead>
                         <tr>
@@ -98,49 +110,31 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                     </thead>
 
                     <tbody>
-
                         <?php foreach ($teachings as $teaching): ?>
-
                             <tr>
                                 <td>
-                                    <strong>
-                                        <?= e($teaching['code']) ?>
-                                    </strong>
+                                    <strong><?= e($teaching['code']) ?></strong>
                                 </td>
 
                                 <td>
-                                    <div>
-                                        <?= e($teaching['name']) ?>
-                                    </div>
+                                    <strong><?= e($teaching['name']) ?></strong>
 
                                     <?php if (!empty($teaching['description'])): ?>
-                                        <small>
+                                        <small class="table-description">
                                             <?= e($teaching['description']) ?>
                                         </small>
                                     <?php endif; ?>
                                 </td>
 
-                                <td>
-                                    <?= (int) $teaching['teacher_count'] ?>
-                                </td>
-
-                                <td>
-                                    <?= (int) $teaching['student_count'] ?>
-                                </td>
-
-                                <td>
-                                    <?= (int) $teaching['publication_count'] ?>
-                                </td>
+                                <td><?= (int) $teaching['teacher_count'] ?></td>
+                                <td><?= (int) $teaching['student_count'] ?></td>
+                                <td><?= (int) $teaching['publication_count'] ?></td>
 
                                 <td>
                                     <?php if ((int) $teaching['is_active'] === 1): ?>
-                                        <span class="badge badge-success">
-                                            Actif
-                                        </span>
+                                        <span class="badge status-active">Actif</span>
                                     <?php else: ?>
-                                        <span class="badge badge-danger">
-                                            Inactif
-                                        </span>
+                                        <span class="badge status-inactive">Inactif</span>
                                     <?php endif; ?>
                                 </td>
 
@@ -149,14 +143,14 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
                                         <a
                                             href="/?page=teaching-edit&id=<?= (int) $teaching['id'] ?>"
-                                            class="btn btn-small btn-secondary"
+                                            class="btn btn-secondary btn-sm"
                                         >
                                             Modifier
                                         </a>
 
                                         <a
                                             href="/?page=teaching-assignments&id=<?= (int) $teaching['id'] ?>"
-                                            class="btn btn-small btn-secondary"
+                                            class="btn btn-secondary btn-sm"
                                         >
                                             Affectations
                                         </a>
@@ -181,17 +175,11 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                                             >
 
                                             <?php if ((int) $teaching['is_active'] === 1): ?>
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-small btn-danger"
-                                                >
+                                                <button type="submit" class="btn btn-danger btn-sm">
                                                     Désactiver
                                                 </button>
                                             <?php else: ?>
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-small btn-success"
-                                                >
+                                                <button type="submit" class="btn btn-success btn-sm">
                                                     Activer
                                                 </button>
                                             <?php endif; ?>
@@ -200,12 +188,9 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                                     </div>
                                 </td>
                             </tr>
-
                         <?php endforeach; ?>
-
                     </tbody>
                 </table>
-
             </div>
 
         <?php endif; ?>
@@ -213,9 +198,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
     </section>
 
     <div class="page-footer">
-        <a href="/?page=dashboard">
-            ← Retour au tableau de bord
-        </a>
+        <a href="/?page=dashboard">← Retour au tableau de bord</a>
     </div>
 
 </div>

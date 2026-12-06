@@ -12,333 +12,251 @@ unset($_SESSION['flash_error']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusDocs - Espace enseignant</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <title>CampusDocs | Espace enseignant</title>
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f6fb;
-            color: #1e293b;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 20px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-
-        .logout button {
-            padding: 10px 16px;
-            border: 1px solid white;
-            border-radius: 6px;
-            background: transparent;
-            color: white;
-            cursor: pointer;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .welcome,
-        .panel,
-        .stat {
-            background: white;
-            border-radius: 10px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
-        }
-
-        .welcome h2 {
-            margin-top: 0;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
-
-        .stat strong {
-            display: block;
-            font-size: 30px;
-            color: #1d4ed8;
-            margin-top: 8px;
-        }
-
-        .teaching-list,
-        .publication-list {
-            display: grid;
-            gap: 14px;
-        }
-
-        .teaching,
-        .publication {
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 18px;
-        }
-
-        .teaching h3,
-        .publication h3 {
-            margin-top: 0;
-            color: #1e40af;
-        }
-
-        .muted {
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .search-form {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .search-form input {
-            flex: 1;
-            min-width: 0;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-        }
-
-        .search-form button {
-            padding: 12px 18px;
-            border: 0;
-            border-radius: 6px;
-            background: #1d4ed8;
-            color: white;
-            cursor: pointer;
-        }
-
-        .empty {
-            padding: 18px;
-            background: #f8fafc;
-            border-radius: 8px;
-            color: #64748b;
-        }
-
-        .success,
-        .error {
-            padding: 14px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        .success {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .error {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .resource-link {
-            display: inline-block;
-            margin-top: 10px;
-            color: #1d4ed8;
-            font-weight: bold;
-        }
-
-        .publication-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 18px;
-        }
-
-        .action-button {
-            display: inline-block;
-            padding: 10px 16px;
-            border: 0;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .edit-button {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .delete-button {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        @media (max-width: 550px) {
-            .search-form {
-                flex-direction: column;
-            }
-
-            .search-form button {
-                width: 100%;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
 
-    <header>
-        <h1>CampusDocs</h1>
+    <!-- Navigation principale -->
+    <header class="main-navbar">
 
-        <form class="logout" method="POST" action="/?page=logout">
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= e(csrfToken()) ?>"
-            >
-            <button type="submit">Se déconnecter</button>
-        </form>
+        <a href="/?page=dashboard" class="navbar-brand">
+            CampusDocs
+        </a>
+
+        <nav class="nav-links">
+
+            <span>
+                Bonjour, <?= e($user['first_name']) ?>
+            </span>
+
+            <form method="POST" action="/?page=logout">
+                <?= csrfField() ?>
+
+                <button type="submit" class="btn btn-danger btn-sm">
+                    Se déconnecter
+                </button>
+            </form>
+
+        </nav>
+
     </header>
 
-    <main>
+    <main class="page-container">
 
-        <section class="welcome">
-            <h2>
-                Bonjour
-                <?= e($user['first_name'] . ' ' . $user['last_name']) ?> !
-            </h2>
+        <!-- Bienvenue -->
+        <section class="card">
 
-            <p>Bienvenue dans votre espace enseignant CampusDocs.</p>
+            <div class="page-header">
 
-            <p class="muted">
-                Gérez les ressources pédagogiques de vos enseignements.
+                <div>
+                    <h1>
+                        Espace enseignant
+                    </h1>
+
+                    <p>
+                        Bonjour
+                        <strong>
+                            <?= e($user['first_name'] . ' ' . $user['last_name']) ?>
+                        </strong>.
+                    </p>
+                </div>
+
+                <span class="badge badge-info">
+                    Espace enseignant
+                </span>
+
+            </div>
+
+            <p class="text-muted">
+                Gérez vos enseignements et partagez des ressources
+                pédagogiques avec vos étudiants.
             </p>
+
         </section>
 
+        <!-- Messages -->
         <?php if (is_string($message) && $message !== ''): ?>
-            <div class="success" role="status">
+
+            <div class="alert alert-success" role="status">
                 <?= e($message) ?>
             </div>
+
         <?php endif; ?>
 
         <?php if (is_string($flashError) && $flashError !== ''): ?>
-            <div class="error" role="alert">
+
+            <div class="alert alert-error" role="alert">
                 <?= e($flashError) ?>
             </div>
+
         <?php endif; ?>
 
-        <section class="panel">
+        <!-- Statistiques -->
+        <section class="stats-grid">
 
-            <h2>Ajouter une publication</h2>
+            <article class="stat-card">
 
-            <p class="muted">
-                Partagez une ressource pédagogique avec les étudiants
-                de l'un de vos enseignements.
-            </p>
+                <h3>Mes enseignements</h3>
+
+                <strong>
+                    <?= count($teachings) ?>
+                </strong>
+
+                <p class="text-muted">
+                    Enseignements attribués
+                </p>
+
+            </article>
+
+            <article class="stat-card">
+
+                <h3>Mes publications</h3>
+
+                <strong>
+                    <?= count($publications) ?>
+                </strong>
+
+                <p class="text-muted">
+                    Ressources pédagogiques
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- Création d'une publication -->
+        <section class="card">
+
+            <div class="page-header">
+
+                <div>
+                    <h2>Ajouter une publication</h2>
+
+                    <p>
+                        Partagez une nouvelle ressource pédagogique.
+                    </p>
+                </div>
+
+                <span class="badge badge-success">
+                    Nouvelle ressource
+                </span>
+
+            </div>
 
             <?php if (empty($teachings)): ?>
 
-                <p class="empty">
-                    Vous devez être affecté à un enseignement actif
-                    pour pouvoir publier une ressource.
-                </p>
+                <div class="empty-state">
+
+                    <h3>Aucun enseignement disponible</h3>
+
+                    <p>
+                        Vous devez être affecté à un enseignement actif
+                        pour pouvoir publier une ressource.
+                    </p>
+
+                    <p>
+                        Contactez l'administration pour obtenir une affectation.
+                    </p>
+
+                </div>
 
             <?php else: ?>
 
                 <form method="POST" action="/?page=publication-create">
 
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="<?= e(csrfToken()) ?>"
-                    >
+                    <?= csrfField() ?>
 
-                    <div style="margin-bottom: 16px;">
-                        <label for="title">Titre de la publication</label>
+                    <div class="form-group">
+
+                        <label for="title">
+                            Titre de la publication
+                        </label>
 
                         <input
                             type="text"
                             id="title"
                             name="title"
                             maxlength="255"
-                            required
-                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
                             placeholder="Exemple : Introduction à la sécurité Web"
+                            required
                         >
+
                     </div>
 
-                    <div style="margin-bottom: 16px;">
-                        <label for="description">Description</label>
+                    <div class="form-group">
+
+                        <label for="description">
+                            Description
+                        </label>
 
                         <textarea
                             id="description"
                             name="description"
                             maxlength="10000"
                             rows="5"
-                            required
-                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
                             placeholder="Présentez brièvement la ressource pédagogique..."
+                            required
                         ></textarea>
+
                     </div>
 
-                    <div style="margin-bottom: 16px;">
-                        <label for="resource_url">URL de la ressource</label>
+                    <div class="form-group">
+
+                        <label for="resource_url">
+                            Adresse URL de la ressource
+                        </label>
 
                         <input
                             type="url"
                             id="resource_url"
                             name="resource_url"
                             maxlength="2048"
-                            required
-                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;"
                             placeholder="https://exemple.com/ressource"
+                            required
                         >
+
                     </div>
 
-                    <div style="margin-bottom: 20px;">
-                        <label for="teaching_id">Enseignement concerné</label>
+                    <div class="form-group">
+
+                        <label for="teaching_id">
+                            Enseignement concerné
+                        </label>
 
                         <select
                             id="teaching_id"
                             name="teaching_id"
                             required
-                            style="display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;background:white;"
                         >
-                            <option value="">-- Choisir un enseignement --</option>
+
+                            <option value="">
+                                -- Choisir un enseignement --
+                            </option>
 
                             <?php foreach ($teachings as $teaching): ?>
+
                                 <option value="<?= (int) $teaching['id'] ?>">
                                     <?= e($teaching['name']) ?>
                                     (<?= e($teaching['code']) ?>)
                                 </option>
+
                             <?php endforeach; ?>
 
                         </select>
+
                     </div>
 
-                    <button
-                        type="submit"
-                        style="padding:12px 20px;border:0;border-radius:6px;background:#1d4ed8;color:white;font-weight:bold;cursor:pointer;"
-                    >
-                        Publier la ressource
-                    </button>
+                    <div class="form-actions">
+
+                        <button type="submit" class="btn">
+                            Publier la ressource
+                        </button>
+
+                    </div>
 
                 </form>
 
@@ -346,45 +264,50 @@ unset($_SESSION['flash_error']);
 
         </section>
 
-        <section class="stats">
+        <!-- Mes enseignements -->
+        <section class="card">
 
-            <div class="stat">
-                <span>Mes enseignements</span>
-                <strong><?= count($teachings) ?></strong>
+            <div class="page-header">
+
+                <div>
+                    <h2>Mes enseignements</h2>
+
+                    <p>
+                        Consultez les enseignements qui vous sont attribués.
+                    </p>
+                </div>
+
             </div>
-
-            <div class="stat">
-                <span>Mes publications</span>
-                <strong><?= count($publications) ?></strong>
-            </div>
-
-        </section>
-
-        <section class="panel">
-
-            <h2>Mes enseignements</h2>
 
             <?php if (empty($teachings)): ?>
 
-                <p class="empty">
-                    Aucun enseignement ne vous est actuellement attribué.
-                </p>
+                <div class="empty-state">
+
+                    <h3>Aucun enseignement attribué</h3>
+
+                    <p>
+                        Vous n'avez actuellement aucun enseignement actif.
+                    </p>
+
+                </div>
 
             <?php else: ?>
 
-                <div class="teaching-list">
+                <div class="content-grid">
 
                     <?php foreach ($teachings as $teaching): ?>
 
-                        <article class="teaching">
+                        <article class="teaching-card">
 
-                            <h3><?= e($teaching['name']) ?></h3>
+                            <span class="badge badge-info">
+                                <?= e($teaching['code']) ?>
+                            </span>
 
-                            <p class="muted">
-                                Code : <?= e($teaching['code']) ?>
-                            </p>
+                            <h3 class="mt-2">
+                                <?= e($teaching['name']) ?>
+                            </h3>
 
-                            <p>
+                            <p class="text-muted">
                                 <?= e(
                                     $teaching['description']
                                     ?? 'Aucune description disponible.'
@@ -401,10 +324,22 @@ unset($_SESSION['flash_error']);
 
         </section>
 
-        <section class="panel">
+        <!-- Mes publications -->
+        <section class="card">
 
-            <h2>Mes publications</h2>
+            <div class="page-header">
 
+                <div>
+                    <h2>Mes publications</h2>
+
+                    <p>
+                        Consultez et gérez vos ressources pédagogiques.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Recherche -->
             <form class="search-form" method="GET" action="/">
 
                 <input
@@ -419,21 +354,36 @@ unset($_SESSION['flash_error']);
                     maxlength="100"
                     placeholder="Rechercher une publication..."
                     value="<?= e($search) ?>"
+                    aria-label="Rechercher une publication"
                 >
 
-                <button type="submit">Rechercher</button>
+                <button type="submit" class="btn">
+                    Rechercher
+                </button>
 
             </form>
 
             <?php if (empty($publications)): ?>
 
-                <p class="empty">
-                    <?php if (is_string($search) && trim($search) !== ''): ?>
-                        Aucune publication ne correspond à votre recherche.
-                    <?php else: ?>
-                        Vous n'avez encore aucune publication.
-                    <?php endif; ?>
-                </p>
+                <div class="empty-state">
+
+                    <h3>
+                        <?php if (is_string($search) && trim($search) !== ''): ?>
+                            Aucun résultat trouvé
+                        <?php else: ?>
+                            Aucune publication
+                        <?php endif; ?>
+                    </h3>
+
+                    <p>
+                        <?php if (is_string($search) && trim($search) !== ''): ?>
+                            Aucune publication ne correspond à votre recherche.
+                        <?php else: ?>
+                            Vous n'avez pas encore publié de ressource pédagogique.
+                        <?php endif; ?>
+                    </p>
+
+                </div>
 
             <?php else: ?>
 
@@ -441,27 +391,51 @@ unset($_SESSION['flash_error']);
 
                     <?php foreach ($publications as $publication): ?>
 
-                        <article class="publication">
+                        <article class="publication-card">
 
-                            <h3><?= e($publication['title']) ?></h3>
+                            <div class="publication-heading">
 
-                            <p>
-                                <?= nl2br(e(
-                                    $publication['description']
-                                    ?? ''
-                                )) ?>
-                            </p>
+                                <h3>
+                                    <?= e($publication['title']) ?>
+                                </h3>
 
-                            <p class="muted">
-                                Enseignement :
-                                <?= e($publication['teaching_name']) ?>
-                                (<?= e($publication['teaching_code']) ?>)
-                            </p>
+                                <span class="badge badge-success">
+                                    Ma publication
+                                </span>
 
-                            <p class="muted">
-                                Publié le :
-                                <?= e($publication['created_at']) ?>
-                            </p>
+                            </div>
+
+                            <div class="publication-description">
+
+                                <p>
+                                    <?= nl2br(e(
+                                        $publication['description'] ?? ''
+                                    )) ?>
+                                </p>
+
+                            </div>
+
+                            <div class="publication-details">
+
+                                <p class="publication-meta">
+
+                                    <strong>Enseignement :</strong>
+
+                                    <?= e($publication['teaching_name']) ?>
+
+                                    (<?= e($publication['teaching_code']) ?>)
+
+                                </p>
+
+                                <p class="publication-meta">
+
+                                    <strong>Date de publication :</strong>
+
+                                    <?= e($publication['created_at']) ?>
+
+                                </p>
+
+                            </div>
 
                             <?php
                             $url = filter_var(
@@ -481,27 +455,32 @@ unset($_SESSION['flash_error']);
                                 && in_array($scheme, ['http', 'https'], true)
                             ): ?>
 
-                                <a
-                                    class="resource-link"
-                                    href="<?= e($url) ?>"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    Consulter la ressource
-                                </a>
+                                <div class="publication-actions">
+
+                                    <a
+                                        class="btn btn-outline"
+                                        href="<?= e($url) ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Consulter la ressource
+                                    </a>
+
+                                </div>
 
                             <?php else: ?>
 
-                                <p class="muted">
-                                    Adresse de ressource invalide.
+                                <p class="alert alert-warning">
+                                    L'adresse de cette ressource n'est pas valide.
                                 </p>
 
                             <?php endif; ?>
 
+                            <!-- Actions de gestion -->
                             <div class="publication-actions">
 
                                 <a
-                                    class="action-button edit-button"
+                                    class="btn btn-sm"
                                     href="/?page=publication-edit&id=<?= (int) $publication['id'] ?>"
                                 >
                                     Modifier
@@ -512,11 +491,8 @@ unset($_SESSION['flash_error']);
                                     action="/?page=publication-delete"
                                     onsubmit="return confirm('Voulez-vous vraiment supprimer cette publication ?');"
                                 >
-                                    <input
-                                        type="hidden"
-                                        name="csrf_token"
-                                        value="<?= e(csrfToken()) ?>"
-                                    >
+
+                                    <?= csrfField() ?>
 
                                     <input
                                         type="hidden"
@@ -526,10 +502,11 @@ unset($_SESSION['flash_error']);
 
                                     <button
                                         type="submit"
-                                        class="action-button delete-button"
+                                        class="btn btn-danger btn-sm"
                                     >
                                         Supprimer
                                     </button>
+
                                 </form>
 
                             </div>
@@ -545,6 +522,16 @@ unset($_SESSION['flash_error']);
         </section>
 
     </main>
+
+    <!-- Pied de page -->
+    <footer class="footer">
+
+        <p>
+            CampusDocs &copy; <?= date('Y') ?>
+            — Plateforme de ressources pédagogiques.
+        </p>
+
+    </footer>
 
 </body>
 </html>

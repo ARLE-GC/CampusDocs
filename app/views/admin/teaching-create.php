@@ -3,8 +3,25 @@ declare(strict_types=1);
 
 $flashError = $_SESSION['flash_error'] ?? null;
 unset($_SESSION['flash_error']);
-
 ?>
+
+<nav class="main-navbar">
+    <a href="/?page=dashboard" class="navbar-brand">
+        <span class="auth-logo-icon">CD</span>
+        CampusDocs
+    </a>
+
+    <div class="nav-links">
+        <a href="/?page=dashboard">Tableau de bord</a>
+        <a href="/?page=users">Utilisateurs</a>
+        <a href="/?page=teachings">Enseignements</a>
+    </div>
+
+    <form method="POST" action="/?page=logout">
+        <?= csrfField() ?>
+        <button type="submit" class="btn btn-danger btn-sm">Déconnexion</button>
+    </form>
+</nav>
 
 <div class="page-container">
 
@@ -21,7 +38,7 @@ unset($_SESSION['flash_error']);
         </div>
     <?php endif; ?>
 
-    <section class="card">
+    <section class="card admin-form-card">
 
         <form method="POST" action="/?page=teaching-create">
 
@@ -41,7 +58,7 @@ unset($_SESSION['flash_error']);
                     value="<?= e($_POST['code'] ?? '') ?>"
                 >
 
-                <small>
+                <small class="help">
                     Le code doit être unique. Exemple : SEC-WEB, BDD, RESEAUX.
                 </small>
             </div>
@@ -72,7 +89,6 @@ unset($_SESSION['flash_error']);
             </div>
 
             <div class="form-actions">
-
                 <button type="submit" class="btn btn-primary">
                     Créer l'enseignement
                 </button>
@@ -80,7 +96,6 @@ unset($_SESSION['flash_error']);
                 <a href="/?page=teachings" class="btn btn-secondary">
                     Annuler
                 </a>
-
             </div>
 
         </form>
