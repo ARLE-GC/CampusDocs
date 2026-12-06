@@ -1,9 +1,11 @@
+
 <?php
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 require_once dirname(__DIR__) . '/app/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/app/controllers/StudentController.php';
+require_once dirname(__DIR__) . '/app/controllers/TeacherController.php';
 require_once dirname(__DIR__) . '/app/middleware/auth.php';
 
 $page = $_GET['page'] ?? 'login';
@@ -55,38 +57,27 @@ switch ($page) {
             break;
         }
 
-        // Tableau provisoire pour les autres rôles.
-        ?>
-        <!DOCTYPE html>
-        <html lang="fr">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>CampusDocs - Tableau de bord</title>
-        </head>
-        <body>
-            <h1>Bienvenue sur CampusDocs</h1>
+        if (($user['role'] ?? '') === 'ENSEIGNANT') {
+            TeacherController::dashboard($user);
+            break;
+        }
 
-            <p>
-                Bonjour
-                <?= e($user['first_name'] . ' ' . $user['last_name']) ?>.
-            </p>
+        if (($user['role'] ?? '') === 'ADMIN') {
+            echo '<h1>Bienvenue dans CampusDocs</h1>';
+            echo '<p>Connecté en tant que : '
+                . e($user['first_name'] . ' ' . $user['last_name'])
+                . '</p>';
+            echo '<p>Rôle : ADMIN</p>';
+            echo '<form method="POST" action="/?page=logout">';
+            echo '<input type="hidden" name="csrf_token" value="'
+                . e(csrfToken()) . '">';
+            echo '<button type="submit">Déconnexion</button>';
+            echo '</form>';
+            break;
+        }
 
-            <p>Adresse e-mail : <?= e($user['email']) ?></p>
-            <p>Rôle : <?= e($user['role']) ?></p>
-
-            <form method="POST" action="/?page=logout">
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= e(csrfToken()) ?>"
-                >
-                <button type="submit">Se déconnecter</button>
-            </form>
-        </body>
-        </html>
-        <?php
-        break;
+        http_response_code(403);
+        exit('Accès interdit.');
 
     default:
         http_response_code(404);

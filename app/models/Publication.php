@@ -5,8 +5,13 @@ require_once dirname(__DIR__) . '/config/database.php';
 
 class Publication
 {
-    public static function findForStudent(int $studentId, string $search = ''): array
-    {
+    /**
+     * Récupérer les publications accessibles à un étudiant.
+     */
+    public static function findForStudent(
+        int $studentId,
+        string $search = ''
+    ): array {
         $sql = "
             SELECT
                 p.id,
@@ -60,5 +65,202 @@ class Publication
         $stmt->execute($params);
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Récupérer les publications d'un enseignant.
+     */
+    public static function findForTeacher(
+        int $teacherId,
+        string $search = ''
+    ): array {
+        $sql = "
+            SELECT
+                p.id,
+                p.title,
+                p.description,
+                p.resource_url,
+                p.created_at,
+                p.updated_at,
+                t.id AS teaching_id,
+                t.code AS teaching_code,
+                t.name AS teaching_name
+            FROM publications p
+            INNER JOIN teachings t
+                ON t.id = p.teaching_id
+            INNER JOIN teacher_teachings tt
+                ON tt.teaching_id = t.id
+               AND tt.teacher_id = :teacher_id
+            WHERE p.author_id = :author_id
+              AND t.is_active = 1
+        ";
+
+        $params = [
+            'teacher_id' => $teacherId,
+            'author_id' => $teacherId
+        ];
+
+        if ($search !== '') {
+            $sql .= "
+                AND (
+                    p.title LIKE :title
+                    OR p.description LIKE :description
+                    OR t.name LIKE :teaching_name
+                    OR t.code LIKE :teaching_code
+                )
+            ";
+
+            $term = '%' . $search . '%';
+
+            $params += [
+                'title' => $term,
+                'description' => $term,
+                'teaching_name' => $term,
+                'teaching_code' => $term
+            ];
+        }
+
+        $sql .= " ORDER BY p.created_at DESC, p.id DESC";
+
+        $stmt = db()->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Vérifier qu'un enseignant est affecté à un enseignement actif.
+     */
+    public static function teacherCanPublish(
+        int $teacherId,
+        int $teachingId
+    ): bool {
+        $sql = "
+            SELECT 1
+            FROM teacher_teachings tt
+            INNER JOIN teachings t
+                ON t.id = tt.teaching_id
+            WHERE tt.teacher_id = :teacher_id
+              AND tt.teaching_id = :teaching_id
+              AND t.is_active = 1
+            LIMIT 1
+        ";
+
+        $stmt = db()->prepare($sql);
+        $stmt->execute([
+            'teacher_id' => $teacherId,
+            'teaching_id' => $teachingId
+        ]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /**
+     * Créer une publication après vérification de l'affectation.
+     */
+    public static function createForTeacher(
+        int $teacherId,
+        int $teachingId,
+        string $title,
+        string $description,
+        string $resourceUrl
+    ): int {
+        if (!self::teacherCanPublish($teacherId, $teachingId)) {
+            throw new RuntimeException(
+                'Vous n êtes pas autorisé à publier dans cet enseignement.'
+            );
+        }
+
+        $sql = "
+            INSERT INTO publications (
+                title,
+                description,
+                resource_url,
+                teaching_id,
+                author_id
+            ) VALUES (
+                :title,
+                :description,
+                :resource_url,
+                :teaching_id,
+                :author_id
+            )
+        ";
+
+        $stmt = db()->prepare($sql);
+        $stmt->execute([
+            'title' => $title,
+            'description' => $description,
+            'resource_url' => $resourceUrl,
+            'teaching_id' => $teachingId,
+            'author_id' => $teacherId
+        ]);
+
+        return (int) db()->lastInsertId();
+    }
+
+    /**
+     * Modifier uniquement une publication appartenant à l'enseignant.
+     */
+    public static function updateForTeacher(
+        int $publicationId,
+        int $teacherId,
+        int $teachingId,
+        string $title,
+        string $description,
+        string $resourceUrl
+    ): bool {
+        if (!self::teacherCanPublish($teacherId, $teachingId)) {
+            throw new RuntimeException(
+                'Vous n êtes pas autorisé à utiliser cet enseignement.'
+            );
+        }
+
+        $sql = "
+            UPDATE publications
+            SET
+                title = :title,
+                description = :description,
+                resource_url = :resource_url,
+                teaching_id = :teaching_id
+            WHERE id = :publication_id
+              AND author_id = :author_id
+        ";
+
+        $stmt = db()->prepare($sql);
+
+        $stmt->execute([
+            'title' => $title,
+            'description' => $description,
+            'resource_url' => $resourceUrl,
+            'teaching_id' => $teachingId,
+            'publication_id' => $publicationId,
+            'author_id' => $teacherId
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Supprimer uniquement une publication appartenant à l'enseignant.
+     */
+    public static function deleteForTeacher(
+        int $publicationId,
+        int $teacherId
+    ): bool {
+        $sql = "
+            DELETE FROM publications
+            WHERE id = :publication_id
+              AND author_id = :author_id
+        ";
+
+        $stmt = db()->prepare($sql);
+
+        $stmt->execute([
+            'publication_id' => $publicationId,
+            'author_id' => $teacherId
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 }
