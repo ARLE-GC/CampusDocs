@@ -10,6 +10,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 <nav class="main-navbar admin-navbar">
     <a href="/?page=dashboard" class="navbar-brand">
         <span class="auth-logo-icon admin-logo">CD</span>
+        <link rel="stylesheet" href="/assets/css/style.css">
         <span>CampusDocs</span>
     </a>
 

@@ -7,6 +7,7 @@ unset($_SESSION['flash_error']);
 
 <nav class="main-navbar">
     <a href="/?page=dashboard" class="navbar-brand">
+        <link rel="stylesheet" href="/assets/css/style.css">
         <span class="auth-logo-icon">CD</span>
         CampusDocs
     </a>
