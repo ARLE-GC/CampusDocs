@@ -6,6 +6,8 @@ unset($_SESSION['flash_error']);
 
 ?>
 
+<link rel="stylesheet" href="/assets/css/style.css">
+
 <div class="page-container">
 
     <div class="page-header">

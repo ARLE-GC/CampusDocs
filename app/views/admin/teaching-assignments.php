@@ -26,6 +26,8 @@ $availableUsers = array_values(array_filter(
 
 ?>
 
+<link rel="stylesheet" href="/assets/css/style.css">
+
 <div class="page-container">
 
     <div class="page-header">
