@@ -669,7 +669,7 @@ tbody tr:last-child td {
     align-items: center;
     justify-content: center;
     padding: 25px;
-    background: #bcbcbd;
+    background: var(--border);
 }
 
 .auth-container {
