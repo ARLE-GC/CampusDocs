@@ -669,9 +669,7 @@ tbody tr:last-child td {
     align-items: center;
     justify-content: center;
     padding: 25px;
-    background:
-        radial-gradient(circle at top left, #eef2f8, transparent 35%),
-        linear-gradient(135deg, #ababac, #d0d2da);
+    background: #bcbcbd;
 }
 
 .auth-container {
